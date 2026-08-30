@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Analytics Dashboard</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" role="status" aria-live="polite"></div>
+
+  <!-- Main Container -->
+  <div class="min-h-full flex flex-col">
+    
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 w-full border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-4">
+          
+          <!-- Logo & Brand -->
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-600 dark:from-brand-400 dark:via-indigo-300 dark:to-violet-400 bg-clip-text text-transparent">Apex Analytics</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300 rounded-md border border-brand-200 dark:border-brand-800 uppercase tracking-wider">v2.4</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Executive Management Dashboard</p>
+            </div>
+          </div>
+
+          <!-- Global Search -->
+          <div class="flex-1 max-w-md mx-4 hidden md:block">
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input 
+                type="text" 
+                id="global-search-input"
+                placeholder="Quick search across records, metrics, users..." 
+                class="w-full pl-10 pr-16 py-2 bg-slate-100 dark:bg-slate-800/80 border border-transparent dark:border-slate-700/60 rounded-xl text-sm placeholder-slate-400 dark:placeholder-slate-500 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-slate-900 transition-all shadow-inner"
+              />
+              <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
+                <kbd class="px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white dark:bg-slate-700 dark:text-slate-400 rounded border border-slate-200 dark:border-slate-600 shadow-sm">Ctrl+K</kbd>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions & Controls -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            
+            <!-- Dark / Light Theme Toggle -->
+            <button 
+              id="theme-toggle-btn"
+              type="button"
+              aria-label="Toggle light and dark theme"
+              class="p-2.5 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all relative group"
+            >
+              <!-- Sun icon (shown in dark mode) -->
+              <svg id="theme-sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <!-- Moon icon (shown in light mode) -->
+              <svg id="theme-moon-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </button>
+
+            <!-- Notifications Icon -->
+            <button 
+              id="notifications-btn"
+              type="button" 
+              aria-label="View notifications"
+              class="p-2.5 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all relative"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
+            </button>
+
+            <div class="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-1 hidden sm:block"></div>
+
+            <!-- User Profile Avatar -->
+            <div class="flex items-center gap-3 pl-1">
+              <div class="relative">
+                <img 
+                  class="h-9 w-9 rounded-xl object-cover ring-2 ring-brand-500/30" 
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" 
+                  alt="Elena Vance" 
+                />
+                <span class="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
+              </div>
+              <div class="hidden lg:block text-left">
+                <p class="text-xs font-semibold leading-tight text-slate-800 dark:text-slate-200">Elena Vance</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Chief Officer</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      
+      <!-- Welcome & Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Performance Overview
+          </h1>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Real-time analytics, user distribution, and revenue activity for current quarter.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button 
+            id="export-csv-btn"
+            type="button" 
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-sm transition-all"
+          >
+            <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+          <button 
+            id="open-add-modal-btn"
+            type="button" 
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-sm font-medium shadow-md shadow-brand-500/25 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 transition-all hover-lift"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Member</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Cards Grid -->
+      <section aria-labelledby="metrics-heading">
+        <h2 id="metrics-heading" class="sr-only">Key Performance Indicators</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          
+          <!-- Metric 1: Users -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-md transition-all hover-lift relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Users</span>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="metric-users-count">24,532</div>
+              <div class="mt-2 flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                  +14.2%
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">vs. last month</span>
+              </div>
+            </div>
+            <!-- Accent bar -->
+            <div class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 opacity-80"></div>
+          </div>
+
+          <!-- Metric 2: Revenue -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-md transition-all hover-lift relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Revenue</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="metric-revenue-amount">$128,430</div>
+              <div class="mt-2 flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                  +8.5%
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">vs. last month</span>
+              </div>
+            </div>
+            <!-- Accent bar -->
+            <div class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 opacity-80"></div>
+          </div>
+
+          <!-- Metric 3: Growth Rate -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-md transition-all hover-lift relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Growth Rate</span>
+              <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="metric-growth-rate">23.6%</div>
+              <div class="mt-2 flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                  +4.1%
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">target +20.0%</span>
+              </div>
+            </div>
+            <!-- Accent bar -->
+            <div class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500 opacity-80"></div>
+          </div>
+
+          <!-- Metric 4: Active Tasks -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-md transition-all hover-lift relative overflow-hidden group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Tasks</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="metric-tasks-count">1,429</div>
+              <div class="mt-2 flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                  </svg>
+                  -2.4%
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">94 completed today</span>
+              </div>
+            </div>
+            <!-- Accent bar -->
+            <div class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500 opacity-80"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Interactive Data Table Container -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+        
+        <!-- Table Control Toolbar -->
+        <div class="p-5 border-b border-slate-200/80 dark:border-slate-800/80 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                Team & Client Directory
+                <span id="records-total-badge" class="px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 rounded-full">
+                  0 records
+                </span>
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Manage accounts, review quarterly revenue contributions, and manage privileges.
+              </p>
+            </div>
+
+            <!-- Bulk actions strip (conditionally shown) -->
+            <div id="bulk-actions-bar" class="hidden items-center gap-2 bg-brand-50 dark:bg-brand-950/60 px-3 py-1.5 rounded-xl border border-brand-200 dark:border-brand-800">
+              <span class="text-xs font-semibold text-brand-700 dark:text-brand-300" id="selected-count-label">0 selected</span>
+              <div class="h-4 w-px bg-brand-200 dark:bg-brand-800"></div>
+              <button id="bulk-activate-btn" class="px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-950 rounded-lg transition-colors">Set Active</button>
+              <button id="bulk-delete-btn" class="px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-950 rounded-lg transition-colors">Delete</button>
+              <button id="bulk-clear-btn" class="px-2 py-1 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Filters Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-1">
+            
+            <!-- Table Search Input -->
+            <div class="lg:col-span-5 relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input 
+                type="text" 
+                id="table-search-input"
+                placeholder="Search by name, email, or role..." 
+                class="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
+              />
+              <button id="clear-search-btn" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="lg:col-span-3">
+              <select 
+                id="status-filter-select"
+                class="w-full py-2 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+            </div>
+
+            <!-- Role Filter -->
+            <div class="lg:col-span-3">
+              <select 
+                id="role-filter-select"
+                class="w-full py-2 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="ALL">All Roles</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Product">Product</option>
+                <option value="Design">Design</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Sales">Sales</option>
+                <option value="Executive">Executive</option>
+              </select>
+            </div>
+
+            <!-- Reset Filters -->
+            <div class="lg:col-span-1 flex items-center">
+              <button 
+                id="reset-filters-btn"
+                title="Reset all filters"
+                class="w-full h-full py-2 px-3 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="lg:hidden">Reset</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Table View -->
+        <div class="overflow-x-auto min-h-[360px] relative">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3.5 pl-5 pr-3 w-10">
+                  <input 
+                    type="checkbox" 
+                    id="select-all-checkbox"
+                    aria-label="Select all rows on current page"
+                    class="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-brand-600 focus:ring-brand-500 dark:bg-slate-800 cursor-pointer"
+                  />
+                </th>
+                <th class="py-3.5 px-4 cursor-pointer select-none group" data-sort="name">
+                  <div class="flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-200">
+                    <span>Member</span>
+                    <span class="sort-icon text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">↕</span>
+                  </div>
+                </th>
+                <th class="py-3.5 px-4 cursor-pointer select-none group" data-sort="role">
+                  <div class="flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-200">
+                    <span>Department / Role</span>
+                    <span class="sort-icon text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">↕</span>
+                  </div>
+                </th>
+                <th class="py-3.5 px-4 cursor-pointer select-none group" data-sort="status">
+                  <div class="flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-200">
+                    <span>Status</span>
+                    <span class="sort-icon text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">↕</span>
+                  </div>
+                </th>
+                <th class="py-3.5 px-4 cursor-pointer select-none group text-right" data-sort="revenue">
+                  <div class="flex items-center justify-end gap-1.5 hover:text-slate-800 dark:hover:text-slate-200">
+                    <span>Revenue</span>
+                    <span class="sort-icon text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">↕</span>
+                  </div>
+                </th>
+                <th class="py-3.5 px-4 cursor-pointer select-none group hidden md:table-cell" data-sort="joinedDate">
+                  <div class="flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-200">
+                    <span>Joined Date</span>
+                    <span class="sort-icon text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">↕</span>
+                  </div>
+                </th>
+                <th class="py-3.5 pl-4 pr-6 text-right w-24">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-200/80 dark:divide-slate-800 text-xs">
+              <!-- Dynamically rendered rows -->
+            </tbody>
+          </table>
+
+          <!-- Empty State (Hidden by default) -->
+          <div id="table-empty-state" class="hidden flex-col items-center justify-center p-12 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">No records found</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">No items matched your current search or filter query. Try resetting or adjusting criteria.</p>
+            <button id="empty-state-reset-btn" class="mt-4 px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold hover:bg-brand-700 transition-colors shadow-sm">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Pagination Footer -->
+        <div class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs">
+          
+          <div class="flex items-center gap-3">
+            <span id="pagination-info" class="text-slate-600 dark:text-slate-400 font-medium">
+              Showing 0 to 0 of 0 results
+            </span>
+            <div class="flex items-center gap-1.5">
+              <label for="page-size-select" class="text-slate-500 dark:text-slate-400">Rows per page:</label>
+              <select 
+                id="page-size-select"
+                class="py-1 px-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs"
+              >
+                <option value="5">5</option>
+                <option value="8" selected>8</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Page Navigation Buttons -->
+          <div class="flex items-center gap-1" id="pagination-controls">
+            <!-- Rendered via JavaScript -->
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>&copy; 2026 Apex Analytics Platform. All rights reserved.</p>
+        <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            All systems operational
+          </span>
+          <a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Privacy</a>
+          <a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">API Docs</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Add / Edit Member Modal Dialog -->
+  <div id="member-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="flex min-h-screen items-center justify-center p-4 text-center">
+      <!-- Backdrop -->
+      <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm transition-opacity"></div>
+
+      <!-- Modal Content -->
+      <div class="relative w-full max-w-lg transform overflow-hidden rounded-2xl bg-white dark:bg-slate-900 text-left align-middle shadow-2xl border border-slate-200 dark:border-slate-800 modal-content-enter p-6 z-10">
+        
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">
+            Add New Member
+          </h3>
+          <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="member-form" class="mt-5 space-y-4">
+          <input type="hidden" id="form-record-id" value="" />
+
+          <div>
+            <label for="form-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+              Full Name <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="form-name" 
+              required 
+              placeholder="e.g. Sarah Connor" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            />
+          </div>
+
+          <div>
+            <label for="form-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+              Email Address <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="email" 
+              id="form-email" 
+              required 
+              placeholder="sarah.connor@apex.io" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="form-role" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                Department / Role <span class="text-rose-500">*</span>
+              </label>
+              <select 
+                id="form-role" 
+                required 
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="Engineering">Engineering</option>
+                <option value="Product">Product</option>
+                <option value="Design">Design</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Sales">Sales</option>
+                <option value="Executive">Executive</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="form-status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                Status <span class="text-rose-500">*</span>
+              </label>
+              <select 
+                id="form-status" 
+                required 
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="form-revenue" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+              Quarterly Revenue Contribution ($)
+            </label>
+            <input 
+              type="number" 
+              id="form-revenue" 
+              min="0" 
+              step="50" 
+              placeholder="e.g. 14500" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <button 
+              type="button" 
+              id="modal-cancel-btn" 
+              class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              id="modal-save-btn" 
+              class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-sm font-medium shadow-md shadow-brand-500/20 transition-all"
+            >
+              Save Record
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="flex min-h-screen items-center justify-center p-4 text-center">
+      <div id="delete-modal-backdrop" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm transition-opacity"></div>
+      <div class="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white dark:bg-slate-900 text-left align-middle shadow-2xl border border-slate-200 dark:border-slate-800 modal-content-enter p-6 z-10">
+        <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="delete-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Confirm Deletion</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">This action cannot be undone.</p>
+          </div>
+        </div>
+        <p class="mt-4 text-xs text-slate-600 dark:text-slate-300" id="delete-modal-message">
+          Are you sure you want to remove this record from the database?
+        </p>
+        <div class="flex items-center justify-end gap-3 mt-6">
+          <button id="delete-cancel-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Cancel
+          </button>
+          <button id="delete-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shadow-md shadow-rose-500/20 transition-all">
+            Yes, Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Module -->
+  <script src="app.js"></script>
+</body>
+</html>
